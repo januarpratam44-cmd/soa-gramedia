@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Activity Checklist - SOA Gramedia Jayapura</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gramedia: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#1d63b8',
+                            600: '#155099',
+                            700: '#0f3d75',
+                            800: '#0a2b54',
+                            900: '#061a33',
+                        },
+                        warm: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f7fb;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom Checkbox */
+        .task-checkbox:checked + div .check-icon {
+            transform: scale(1);
+            opacity: 1;
+        }
+        .check-icon {
+            transform: scale(0.5);
+            opacity: 0;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-gramedia-800 via-gramedia-700 to-gramedia-600 text-white shadow-lg sticky top-0 z-30 no-print">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shadow-inner">
+                            <i class="fa-solid fa-book-open text-warm-400 text-lg sm:text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">Daily Activity Checklist</h1>
+                            <p class="text-xs text-blue-100 flex items-center gap-1.5">
+                                <span>SOA Gramedia Jayapura</span>
+                                <span class="inline-block w-1 h-1 rounded-full bg-warm-400"></span>
+                                <span id="syncStatusText" class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300">
+                                    <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    Menghubungkan...
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button id="btnShare" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-warm-500 hover:bg-warm-600 active:scale-95 text-slate-900 font-semibold text-xs sm:text-sm transition shadow-sm">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span>Bagikan Link</span>
+                    </button>
+                    <button id="btnExportCsv" type="button" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white font-medium text-xs sm:text-sm transition border border-white/20">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span class="hidden sm:inline">Ekspor CSV</span>
+                        <span class="sm:hidden">CSV</span>
+                    </button>
+                    <button id="btnPrint" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 active:scale-95 text-white font-medium text-xs sm:text-sm transition border border-white/20" title="Cetak Laporan">
+                        <i class="fa-solid fa-print"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 space-y-4 sm:space-y-5">
+
+        <!-- Date Picker Card -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3 sm:p-4 print-shadow-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+                    <button id="btnPrevDate" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-gramedia-50 hover:text-gramedia-700 text-slate-600 transition active:scale-95 no-print" title="Hari Sebelumnya">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    
+                    <div class="flex-1 sm:flex-none flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                        <i class="fa-regular fa-calendar text-gramedia-600"></i>
+                        <input type="date" id="datePicker" class="bg-transparent font-semibold text-sm sm:text-base text-slate-800 focus:outline-none w-full sm:w-auto cursor-pointer">
+                    </div>
+
+                    <button id="btnNextDate" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-gramedia-50 hover:text-gramedia-700 text-slate-600 transition active:scale-95 no-print" title="Hari Berikutnya">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                    <span id="formattedDateLabel" class="text-xs sm:text-sm font-medium text-slate-500"></span>
+                    <button id="btnToday" type="button" class="px-3 py-1.5 rounded-lg bg-gramedia-50 hover:bg-gramedia-100 text-gramedia-700 font-semibold text-xs transition no-print">
+                        Hari Ini
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <!-- Total Progress -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 print-shadow-none">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Selesai</span>
+                    <span id="totalPct" class="text-sm font-bold text-gramedia-700">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="totalBar" class="h-full bg-gradient-to-r from-gramedia-600 to-gramedia-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="totalCountText" class="text-xs text-slate-500 mt-2">0 dari 0 aktivitas selesai</p>
+            </div>
+
+            <!-- Book Progress -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 print-shadow-none">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-book"></i> Divisi Book
+                    </span>
+                    <span id="bookPct" class="text-sm font-bold text-blue-700">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-blue-50 rounded-full overflow-hidden">
+                    <div id="bookBar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="bookCountText" class="text-xs text-slate-500 mt-2">0 dari 0 aktivitas selesai</p>
+            </div>
+
+            <!-- Nonbook Progress -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 print-shadow-none">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-ruler"></i> Divisi Nonbook
+                    </span>
+                    <span id="nonbookPct" class="text-sm font-bold text-amber-600">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-amber-50 rounded-full overflow-hidden">
+                    <div id="nonbookBar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="nonbookCountText" class="text-xs text-slate-500 mt-2">0 dari 0 aktivitas selesai</p>
+            </div>
+        </section>
+
+        <!-- SOA Team Management -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 print-shadow-none">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-gramedia-600"></i>
+                        Tim SOA Bertugas
+                    </h2>
+                    <p class="text-xs text-slate-500">Tambahkan nama SOA yang bertugas hari ini agar bisa dipilih sebagai PIC tugas.</p>
+                </div>
+                <form id="formAddSoa" class="flex items-center gap-2 no-print">
+                    <input type="text" id="inputSoaName" placeholder="Nama SOA..." class="w-40 sm:w-48 px-3 py-1.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-gramedia-500/30 focus:border-gramedia-500">
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-gramedia-600 hover:bg-gramedia-700 text-white text-xs sm:text-sm font-semibold transition active:scale-95">
+                        <i class="fa-solid fa-plus"></i> Tambah
+                    </button>
+                </form>
+            </div>
+            <div id="soaChipsContainer" class="flex flex-wrap gap-2">
+                <!-- Dynamic SOA chips rendered here -->
+            </div>
+        </section>
+
+        <!-- Division Tabs & Add Task -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden print-shadow-none">
+            <!-- Tabs -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 border-b border-slate-100 bg-slate-50/70 no-print">
+                <div class="inline-flex p-1 rounded-xl bg-slate-200/70 w-full sm:w-auto">
+                    <button type="button" data-filter="all" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-gramedia-700 shadow-sm">
+                        Semua
+                    </button>
+                    <button type="button" data-filter="book" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-book mr-1"></i> Book
+                    </button>
+                    <button type="button" data-filter="nonbook" class="filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-pen-ruler mr-1"></i> Nonbook
+                    </button>
+                </div>
+
+                <button id="btnOpenAddTask" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-gramedia-600 hover:bg-gramedia-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Tambah Aktivitas</span>
+                </button>
+            </div>
+
+            <!-- Task List -->
+            <div id="taskListContainer" class="divide-y divide-slate-100">
+                <!-- Tasks rendered here -->
+                <div class="p-8 text-center text-slate-400">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl mb-2"></i>
+                    <p class="text-sm">Memuat daftar aktivitas...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Info -->
+        <footer class="text-center py-4 text-xs text-slate-400 no-print">
+            <p>Gramedia Jayapura &bull; Tersinkronisasi Otomatis secara Real-Time</p>
+        </footer>
+    </main>
+
+    <!-- Hidden File Input for Photo Upload -->
+    <input type="file" id="photoFileInput" accept="image/*" capture="environment" class="hidden">
+
+    <!-- Modal: Add / Edit Task -->
+    <div id="taskModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-fadeIn">
+            <div class="px-5 py-4 bg-gramedia-700 text-white flex items-center justify-between">
+                <h3 id="taskModalTitle" class="font-bold text-base">Tambah Aktivitas Baru</h3>
+                <button type="button" class="close-task-modal text-white/80 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="formTask" class="p-5 space-y-4">
+                <input type="hidden" id="taskEditId">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Divisi</label>
+                    <select id="taskDivision" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gramedia-500/30 focus:border-gramedia-500">
+                        <option value="book">Book</option>
+                        <option value="nonbook">Nonbook</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Aktivitas</label>
+                    <textarea id="taskText" rows="2" required placeholder="Contoh: Cek kerapihan & planogram rak buku..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gramedia-500/30 focus:border-gramedia-500"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">PIC / Nama SOA (Opsional)</label>
+                    <select id="taskPic" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gramedia-500/30 focus:border-gramedia-500">
+                        <option value="">-- Belum dipilih --</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tambahan (Opsional)</label>
+                    <input type="text" id="taskNote" placeholder="Catatan singkat..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-gramedia-500/30 focus:border-gramedia-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="close-task-modal px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-gramedia-600 hover:bg-gramedia-700 text-white text-sm font-semibold transition">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Lightbox Photo Preview -->
+    <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/85 backdrop-blur-sm p-4">
+        <div class="relative max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                <h4 class="font-semibold text-sm text-slate-800">Dokumentasi Kegiatan</h4>
+                <button id="btnClosePhotoModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="bg-slate-950 flex items-center justify-center max-h-[70vh] overflow-hidden">
+                <img id="photoModalImg" src="" alt="Dokumentasi" class="max-w-full max-h-[70vh] object-contain">
+            </div>
+            <div class="flex items-center justify-between px-4 py-3 bg-slate-50">
+                <button id="btnReplacePhoto" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gramedia-600 hover:bg-gramedia-700 text-white text-xs font-semibold transition">
+                    <i class="fa-solid fa-camera"></i> Ganti Foto
+                </button>
+                <button id="btnDeletePhoto" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
+                    <i class="fa-solid fa-trash"></i> Hapus Foto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">Tersimpan</span>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment globals
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'gramedia-jayapura-soa';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeDoc = null;
+
+        // App State
+        let selectedDate = getTodayString();
+        let activeFilter = 'all';
+        let currentData = {
+            soaList: ['Andi', 'Budi', 'Citra', 'Dewi'],
+            tasks: getDefaultTasks()
+        };
+        let activePhotoTaskId = null;
+
+        // DOM Elements
+        const datePicker = document.getElementById('datePicker');
+        const formattedDateLabel = document.getElementById('formattedDateLabel');
+        const syncStatusText = document.getElementById('syncStatusText');
+        const soaChipsContainer = document.getElementById('soaChipsContainer');
+        const taskListContainer = document.getElementById('taskListContainer');
+        const photoFileInput = document.getElementById('photoFileInput');
+
+        // Default Tasks Template
+        function getDefaultTasks() {
+            return [
+                // Book
+                { id: 'b1', division: 'book', text: 'Briefing pagi & cek target penjualan harian', done: false, pic: '', note: '', photo: '' },
+                { id: 'b2', division: 'book', text: 'Cek kerapihan & planogram rak buku', done: false, pic: '', note: '', photo: '' },
+                { id: 'b3', division: 'book', text: 'Restock & display buku baru / best seller', done: false, pic: '', note: '', photo: '' },
+                { id: 'b4', division: 'book', text: 'Cek harga & label promo area buku', done: false, pic: '', note: '', photo: '' },
+                { id: 'b5', division: 'book', text: 'Kebersihan area buku & meja display', done: false, pic: '', note: '', photo: '' },
+                { id: 'b6', division: 'book', text: 'Laporan stok kosong / adjust-in buku', done: false, pic: '', note: '', photo: '' },
+                // Nonbook
+                { id: 'n1', division: 'nonbook', text: 'Briefing pagi & cek target penjualan nonbook', done: false, pic: '', note: '', photo: '' },
+                { id: 'n2', division: 'nonbook', text: 'Cek display stationery, fancy, mainan & tas', done: false, pic: '', note: '', photo: '' },
+                { id: 'n3', division: 'nonbook', text: 'Pemasangan label harga & promo nonbook', done: false, pic: '', note: '', photo: '' },
+                { id: 'n4', division: 'nonbook', text: 'Rapihkan & kebersihan area nonbook', done: false, pic: '', note: '', photo: '' },
+                { id: 'n5', division: 'nonbook', text: 'Cek stok produk fast-moving', done: false, pic: '', note: '', photo: '' },
+                { id: 'n6', division: 'nonbook', text: 'Laporan akhir shift & serah terima', done: false, pic: '', note: '', photo: '' }
+            ];
+        }
+
+        function getTodayString() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDateIndo(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        function setSyncStatus(status, label) {
+            let dotColor = 'bg-emerald-400';
+            let textColor = 'text-emerald-300';
+            if (status === 'saving') {
+                dotColor = 'bg-amber-400';
+                textColor = 'text-amber-200';
+            } else if (status === 'offline') {
+                dotColor = 'bg-rose-400';
+                textColor = 'text-rose-200';
+            }
+            syncStatusText.className = `inline-flex items-center gap-1 text-[11px] font-medium ${textColor}`;
+            syncStatusText.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColor} ${status === 'live' ? 'animate-pulse' : ''}"></span> ${label}`;
+        }
+
+        let toastTimer;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            const icon = document.getElementById('toastIcon');
+            msg.textContent = message;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-check text-emerald-400';
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2');
+            }, 2600);
+        }
+
+        // Initialize Firebase
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                setSyncStatus('offline', 'Mode Demo');
+                renderAll();
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                setSyncStatus('live', 'Sinkronisasi live');
+                subscribeToDate(selectedDate);
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setSyncStatus('offline', 'Gagal terhubung');
+                renderAll();
+            }
+        }
+
+        function getDayDocRef(dateStr) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'daily_checklists', dateStr);
+        }
+
+        function subscribeToDate(dateStr) {
+            if (unsubscribeDoc) {
+                unsubscribeDoc();
+                unsubscribeDoc = null;
+            }
+            if (!db || !currentUser) {
+                renderAll();
+                return;
+            }
+            setSyncStatus('saving', 'Memuat...');
+            const ref = getDayDocRef(dateStr);
+            unsubscribeDoc = onSnapshot(ref, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    currentData = {
+                        soaList: Array.isArray(data.soaList) ? data.soaList : [],
+                        tasks: Array.isArray(data.tasks) ? data.tasks : getDefaultTasks()
+                    };
+                    setSyncStatus('live', 'Tersimpan otomatis');
+                    renderAll();
+                } else {
+                    // Initialize new date with default tasks
+                    currentData = {
+                        soaList: currentData.soaList.length ? currentData.soaList : ['Andi', 'Budi', 'Citra', 'Dewi'],
+                        tasks: getDefaultTasks()
+                    };
+                    saveCurrentData(true);
+                    renderAll();
+                }
+            }, (err) => {
+                console.error('Snapshot error:', err);
+                setSyncStatus('offline', 'Gangguan koneksi');
+            });
+        }
+
+        async function saveCurrentData(silent = false) {
+            if (!db || !currentUser) {
+                renderAll();
+                return;
+            }
+            setSyncStatus('saving', 'Menyimpan...');
+            try {
+                await setDoc(getDayDocRef(selectedDate), {
+                    date: selectedDate,
+                    soaList: currentData.soaList,
+                    tasks: currentData.tasks,
+                    updatedAt: new Date().toISOString()
+                });
+                setSyncStatus('live', 'Tersimpan otomatis');
+                if (!silent) showToast('Tersimpan otomatis');
+            } catch (err) {
+                console.error('Save error:', err);
+                setSyncStatus('offline', 'Gagal menyimpan');
+                showToast('Gagal menyimpan perubahan', true);
+            }
+        }
+
+        // Render Functions
+        function renderAll() {
+            datePicker.value = selectedDate;
+            formattedDateLabel.textContent = formatDateIndo(selectedDate);
+            renderProgress();
+            renderSoaChips();
+            renderTasks();
+        }
+
+        function renderProgress() {
+            const all = currentData.tasks;
+            const book = all.filter(t => t.division === 'book');
+            const nonbook = all.filter(t => t.division === 'nonbook');
+
+            const allDone = all.filter(t => t.done).length;
+            const bookDone = book.filter(t => t.done).length;
+            const nonbookDone = nonbook.filter(t => t.done).length;
+
+            const allPct = all.length ? Math.round((allDone / all.length) * 100) : 0;
+            const bookPct = book.length ? Math.round((bookDone / book.length) * 100) : 0;
+            const nonbookPct = nonbook.length ? Math.round((nonbookDone / nonbook.length) * 100) : 0;
+
+            document.getElementById('totalPct').textContent = `${allPct}%`;
+            document.getElementById('totalBar').style.width = `${allPct}%`;
+            document.getElementById('totalCountText').textContent = `${allDone} dari ${all.length} aktivitas selesai`;
+
+            document.getElementById('bookPct').textContent = `${bookPct}%`;
+            document.getElementById('bookBar').style.width = `${bookPct}%`;
+            document.getElementById('bookCountText').textContent = `${bookDone} dari ${book.length} aktivitas selesai`;
+
+            document.getElementById('nonbookPct').textContent = `${nonbookPct}%`;
+            document.getElementById('nonbookBar').style.width = `${nonbookPct}%`;
+            document.getElementById('nonbookCountText').textContent = `${nonbookDone} dari ${nonbook.length} aktivitas selesai`;
+        }
+
+        function renderSoaChips() {
+            soaChipsContainer.innerHTML = '';
+            if (currentData.soaList.length === 0) {
+                soaChipsContainer.innerHTML = '<span class="text-xs text-slate-400 italic">Belum ada nama SOA yang ditambahkan.</span>';
+                return;
+            }
+            currentData.soaList.forEach((name, idx) => {
+                const chip = document.createElement('span');
+                chip.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gramedia-50 border border-gramedia-100 text-gramedia-800 text-xs font-semibold';
+                chip.innerHTML = `
+                    <i class="fa-solid fa-user text-[10px] text-gramedia-500"></i>
+                    <span>${escapeHtml(name)}</span>
+                    <button type="button" data-idx="${idx}" class="remove-soa ml-0.5 text-slate-400 hover:text-rose-500 transition no-print" title="Hapus ${escapeHtml(name)}">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                soaChipsContainer.appendChild(chip);
+            });
+
+            soaChipsContainer.querySelectorAll('.remove-soa').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    currentData.soaList.splice(idx, 1);
+                    saveCurrentData();
+                    renderAll();
+                });
+            });
+        }
+
+        function renderTasks() {
+            const filtered = currentData.tasks.filter(t => activeFilter === 'all' || t.division === activeFilter);
+            taskListContainer.innerHTML = '';
+
+            if (filtered.length === 0) {
+                taskListContainer.innerHTML = `
+                    <div class="p-10 text-center text-slate-400">
+                        <i class="fa-regular fa-clipboard text-3xl mb-2 opacity-60"></i>
+                        <p class="text-sm font-medium">Tidak ada aktivitas di kategori ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(task => {
+                const isBook = task.division === 'book';
+                const badgeClass = isBook
+                    ? 'bg-blue-50 text-blue-700 border-blue-100'
+                    : 'bg-amber-50 text-amber-700 border-amber-100';
+
+                const row = document.createElement('div');
+                row.className = `p-3 sm:p-4 transition hover:bg-slate-50/70 ${task.done ? 'bg-emerald-50/30' : ''}`;
+
+                const picOptions = currentData.soaList
+                    .map(name => `<option value="${escapeHtml(name)}" ${task.pic === name ? 'selected' : ''}>${escapeHtml(name)}</option>`)
+                    .join('');
+
+                row.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <!-- Checkbox -->
+                        <label class="relative flex items-center cursor-pointer mt-0.5 shrink-0">
+                            <input type="checkbox" class="task-checkbox sr-only" data-id="${task.id}" ${task.done ? 'checked' : ''}>
+                            <div class="w-6 h-6 rounded-lg border-2 ${task.done ? 'bg-emerald-500 border-emerald-500' : 'border-slate-300 bg-white'} flex items-center justify-center transition">
+                                <i class="fa-solid fa-check text-white text-xs check-icon"></i>
+                            </div>
+                        </label>
+
+                        <!-- Content -->
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase border ${badgeClass}">
+                                    <i class="fa-solid ${isBook ? 'fa-book' : 'fa-pen-ruler'}"></i>
+                                    ${isBook ? 'Book' : 'Nonbook'}
+                                </span>
+                                <p class="text-sm sm:text-[15px] font-medium ${task.done ? 'line-through text-slate-400' : 'text-slate-800'} break-words">
+                                    ${escapeHtml(task.text)}
+                                </p>
+                            </div>
+
+                            ${task.note ? `<p class="text-xs text-slate-500 italic mb-2"><i class="fa-regular fa-note-sticky mr-1"></i>${escapeHtml(task.note)}</p>` : ''}
+
+                            <!-- Controls row -->
+                            <div class="flex flex-wrap items-center gap-2 mt-2">
+                                <!-- PIC Dropdown -->
+                                <div class="inline-flex items-center gap-1.5 bg-slate-100 rounded-lg px-2 py-1">
+                                    <i class="fa-regular fa-user text-[11px] text-slate-500"></i>
+                                    <select data-id="${task.id}" class="pic-select bg-transparent text-xs font-medium text-slate-700 focus:outline-none cursor-pointer">
+                                        <option value="">Pilih PIC</option>
+                                        ${picOptions}
+                                    </select>
+                                </div>
+
+                                <!-- Photo Documentation Button / Thumbnail -->
+                                ${task.photo ? `
+                                    <button type="button" data-id="${task.id}" class="view-photo-btn inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition">
+                                        <img src="${task.photo}" alt="Bukti" class="w-5 h-5 rounded object-cover">
+                                        <span>Lihat Foto</span>
+                                    </button>
+                                ` : `
+                                    <button type="button" data-id="${task.id}" class="upload-photo-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-gramedia-400 hover:text-gramedia-700 text-slate-600 text-xs font-medium transition no-print">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Dokumentasi</span>
+                                    </button>
+                                `}
+
+                                <!-- Edit & Delete -->
+                                <div class="flex items-center gap-1 ml-auto no-print">
+                                    <button type="button" data-id="${task.id}" class="edit-task-btn p-1.5 rounded-lg text-slate-400 hover:text-gramedia-600 hover:bg-gramedia-50 transition" title="Edit Aktivitas">
+                                        <i class="fa-solid fa-pen text-xs"></i>
+                                    </button>
+                                    <button type="button" data-id="${task.id}" class="delete-task-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="Hapus Aktivitas">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                taskListContainer.appendChild(row);
+            });
+
+            // Bind Task Events
+            taskListContainer.querySelectorAll('.task-checkbox').forEach(cb => {
+                cb.addEventListener('change', () => {
+                    const task = currentData.tasks.find(t => t.id === cb.dataset.id);
+                    if (task) {
+                        task.done = cb.checked;
+                        saveCurrentData(true);
+                        renderProgress();
+                        renderTasks();
+                    }
+                });
+            });
+
+            taskListContainer.querySelectorAll('.pic-select').forEach(sel => {
+                sel.addEventListener('change', () => {
+                    const task = currentData.tasks.find(t => t.id === sel.dataset.id);
+                    if (task) {
+                        task.pic = sel.value;
+                        saveCurrentData();
+                    }
+                });
+            });
+
+            taskListContainer.querySelectorAll('.upload-photo-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activePhotoTaskId = btn.dataset.id;
+                    photoFileInput.value = '';
+                    photoFileInput.click();
+                });
+            });
+
+            taskListContainer.querySelectorAll('.view-photo-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const task = currentData.tasks.find(t => t.id === btn.dataset.id);
+                    if (task && task.photo) {
+                        activePhotoTaskId = task.id;
+                        document.getElementById('photoModalImg').src = task.photo;
+                        openModal('photoModal');
+                    }
+                });
+            });
+
+            taskListContainer.querySelectorAll('.edit-task-btn').forEach(btn => {
+                btn.addEventListener('click', () => openTaskModal(btn.dataset.id));
+            });
+
+            taskListContainer.querySelectorAll('.delete-task-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentData.tasks = currentData.tasks.filter(t => t.id !== btn.dataset.id);
+                    saveCurrentData();
+                    renderAll();
+                });
+            });
+        }
+
+        // Photo Compression to Base64
+        photoFileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file || !activePhotoTaskId) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 640;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+
+                    const task = currentData.tasks.find(t => t.id === activePhotoTaskId);
+                    if (task) {
+                        task.photo = compressedBase64;
+                        saveCurrentData();
+                        renderTasks();
+                        closeModal('photoModal');
+                        showToast('Foto dokumentasi tersimpan');
+                    }
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Photo Modal Actions
+        document.getElementById('btnClosePhotoModal').addEventListener('click', () => closeModal('photoModal'));
+        document.getElementById('btnReplacePhoto').addEventListener('click', () => {
+            photoFileInput.value = '';
+            photoFileInput.click();
+        });
+        document.getElementById('btnDeletePhoto').addEventListener('click', () => {
+            const task = currentData.tasks.find(t => t.id === activePhotoTaskId);
+            if (task) {
+                task.photo = '';
+                saveCurrentData();
+                renderTasks();
+                closeModal('photoModal');
+                showToast('Foto dihapus');
+            }
+        });
+
+        // Date Navigation
+        function changeDate(offsetDays) {
+            const [y, m, d] = selectedDate.split('-').map(Number);
+            const dt = new Date(y, m - 1, d + offsetDays);
+            selectedDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            subscribeToDate(selectedDate);
+        }
+
+        datePicker.addEventListener('change', (e) => {
+            if (e.target.value) {
+                selectedDate = e.target.value;
+                subscribeToDate(selectedDate);
+            }
+        });
+        document.getElementById('btnPrevDate').addEventListener('click', () => changeDate(-1));
+        document.getElementById('btnNextDate').addEventListener('click', () => changeDate(1));
+        document.getElementById('btnToday').addEventListener('click', () => {
+            selectedDate = getTodayString();
+            subscribeToDate(selectedDate);
+        });
+
+        // Filter Tabs
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                activeFilter = tab.dataset.filter;
+                document.querySelectorAll('.filter-tab').forEach(t => {
+                    t.className = 'filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+                });
+                tab.className = 'filter-tab flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-gramedia-700 shadow-sm';
+                renderTasks();
+            });
+        });
+
+        // Add SOA Name
+        document.getElementById('formAddSoa').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('inputSoaName');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!currentData.soaList.includes(name)) {
+                currentData.soaList.push(name);
+                saveCurrentData();
+                renderAll();
+            }
+            input.value = '';
+        });
+
+        // Add / Edit Task Modal
+        function openTaskModal(editId = null) {
+            const title = document.getElementById('taskModalTitle');
+            const idInput = document.getElementById('taskEditId');
+            const divSelect = document.getElementById('taskDivision');
+            const textInput = document.getElementById('taskText');
+            const picSelect = document.getElementById('taskPic');
+            const noteInput = document.getElementById('taskNote');
+
+            picSelect.innerHTML = '<option value="">-- Belum dipilih --</option>' +
+                currentData.soaList.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+            if (editId) {
+                const task = currentData.tasks.find(t => t.id === editId);
+                if (!task) return;
+                title.textContent = 'Edit Aktivitas';
+                idInput.value = task.id;
+                divSelect.value = task.division;
+                textInput.value = task.text;
+                picSelect.value = task.pic || '';
+                noteInput.value = task.note || '';
+            } else {
+                title.textContent = 'Tambah Aktivitas Baru';
+                idInput.value = '';
+                divSelect.value = activeFilter === 'nonbook' ? 'nonbook' : 'book';
+                textInput.value = '';
+                picSelect.value = '';
+                noteInput.value = '';
+            }
+            openModal('taskModal');
+        }
+
+        document.getElementById('btnOpenAddTask').addEventListener('click', () => openTaskModal());
+        document.querySelectorAll('.close-task-modal').forEach(btn => {
+            btn.addEventListener('click', () => closeModal('taskModal'));
+        });
+
+        document.getElementById('formTask').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('taskEditId').value;
+            const division = document.getElementById('taskDivision').value;
+            const text = document.getElementById('taskText').value.trim();
+            const pic = document.getElementById('taskPic').value;
+            const note = document.getElementById('taskNote').value.trim();
+            if (!text) return;
+
+            if (id) {
+                const task = currentData.tasks.find(t => t.id === id);
+                if (task) {
+                    task.division = division;
+                    task.text = text;
+                    task.pic = pic;
+                    task.note = note;
+                }
+            } else {
+                currentData.tasks.push({
+                    id: 't_' + Date.now(),
+                    division,
+                    text,
+                    done: false,
+                    pic,
+                    note,
+                    photo: ''
+                });
+            }
+            closeModal('taskModal');
+            saveCurrentData();
+            renderAll();
+        });
+
+        // Share Link
+        document.getElementById('btnShare').addEventListener('click', () => {
+            const url = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = url;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Link berhasil disalin! Siap dibagikan ke WhatsApp.');
+        });
+
+        // Export CSV
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+            const rows = [['Tanggal', 'Divisi', 'Aktivitas', 'Status', 'PIC (SOA)', 'Catatan', 'Ada Foto']];
+            currentData.tasks.forEach(t => {
+                rows.push([
+                    selectedDate,
+                    t.division.toUpperCase(),
+                    `"${(t.text || '').replace(/"/g, '""')}"`,
+                    t.done ? 'SELESAI' : 'BELUM',
+                    `"${(t.pic || '').replace(/"/g, '""')}"`,
+                    `"${(t.note || '').replace(/"/g, '""')}"`,
+                    t.photo ? 'YA' : 'TIDAK'
+                ]);
+            });
+            const csv = rows.map(r => r.join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Checklist_SOA_Gramedia_Jayapura_${selectedDate}.csv`;
+            link.click();
+            showToast('Laporan CSV berhasil diunduh');
+        });
+
+        // Print
+        document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+        // Modal Helpers
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Start App
+        initFirebase();
+    </script>
+</body>
+</html>
